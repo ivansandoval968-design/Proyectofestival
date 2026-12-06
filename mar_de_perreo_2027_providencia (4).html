@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mar de Perreo 2027 | Providencia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        tropical: {
+                            dark: '#011c27',     /* Fondo principal: océano profundo */
+                            teal: '#024254',     /* Fondo secundario */
+                            cyan: '#00f3ff',     /* Acento bioluminiscente (solo sobre oscuro) */
+                            neonwhite: '#ffffff' /* Acento principal y texto */
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "linear-gradient(to bottom, rgba(1, 28, 39, 0.35), rgba(1, 28, 39, 1)), url('https://images.unsplash.com/photo-1540206395-68808572332f?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')",
+                        'gradient-water': 'linear-gradient(to right, #024254, #00f3ff)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* =========================================================
+           SISTEMA CROMÁTICO Y VARIABLES (:root)
+           Incluye colores de marca + colores de estado (feedback)
+           ========================================================= */
+        :root {
+            --color-bg: #011c27;
+            --color-surface: #024254;
+            --color-text: #ffffff;
+            --color-text-muted: #cbd5e1; /* Contraste > 10:1 sobre #011c27 */
+            --color-accent-primary: #ffffff;
+            --color-accent-cyan: #00f3ff; /* Uso exclusivo sobre fondo oscuro */
+            --color-success: #34d399;     /* Estado éxito (contraste > 8:1) */
+            --color-error: #fb7185;       /* Estado error (contraste > 6:1) */
+            --color-warning: #fbbf24;     /* Estado aviso (contraste > 10:1) */
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+        }
+
+        /* Foco visible para accesibilidad con teclado (prueba del Tab) */
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        summary:focus-visible,
+        [tabindex="-1"]:focus-visible {
+            outline: 3px solid var(--color-accent-cyan);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        /* Enlace "Saltar al contenido" oculto visualmente hasta recibir foco */
+        .skip-link {
+            position: fixed;
+            top: -100px;
+            left: 1rem;
+            z-index: 200;
+            background: var(--color-accent-cyan);
+            color: var(--color-bg);
+            font-weight: 800;
+            padding: 0.75rem 1.25rem;
+            border-radius: 9999px;
+            transition: top 0.2s ease;
+        }
+        .skip-link:focus {
+            top: 1rem;
+        }
+
+        .text-glow-cyan {
+            text-shadow: 0 0 10px #00f3ff, 0 0 20px #00f3ff;
+        }
+        
+        .text-glow-white {
+            text-shadow: 0 0 15px rgba(255,255,255,0.8), 0 0 25px rgba(255,255,255,0.5);
+        }
+
+        .box-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.35), inset 0 0 10px rgba(0, 243, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .box-glow-white:hover {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.45), inset 0 0 10px rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+        }
+
+        /* Animación de entrada por scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Flotación suave para los escenarios */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        /* Superficies translúcidas (Glassmorphism) */
+        .glass-panel {
+            background: rgba(2, 66, 84, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+        }
+        .glass-panel-white {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Estilo de acordeón nativo (<details>) para FAQs */
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] .faq-chevron {
+            transform: rotate(180deg);
+        }
+        
+        /* Scrollbar personalizada para modales */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2); 
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 243, 255, 0.5); 
+            border-radius: 8px;
+        }
+
+        /* Respeto estricto a "Reducir movimiento" (Accesibilidad) */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto !important;
+            }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-tropical-dark">
+
+    <!-- Enlace accesible para saltar directamente al contenido principal -->
+    <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
+
+    <!-- Navegación fija superior -->
+    <header>
+        <nav class="fixed w-full z-50 transition-all duration-300 glass-panel border-none" id="navbar" aria-label="Navegación principal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <div class="flex-shrink-0">
+                        <a href="#gancho" class="font-display font-black text-2xl tracking-tighter text-white">
+                            MAR DE <span class="text-white text-glow-white">PERREO</span>
+                        </a>
+                    </div>
+                    <div class="hidden lg:block">
+                        <div class="ml-8 flex items-center space-x-6">
+                            <a href="#origen" class="hover:text-tropical-cyan transition-colors text-xs uppercase tracking-widest font-semibold text-slate-200">El Viaje</a>
+                            <a href="#anatomia" class="hover:text-tropical-cyan transition-colors text-xs uppercase tracking-widest font-semibold text-slate-200">Line Up</a>
+                            <a href="#uso" class="hover:text-tropical-cyan transition-colors text-xs uppercase tracking-widest font-semibold text-slate-200">Experiencia</a>
+                            <a href="#vida" class="hover:text-tropical-cyan transition-colors text-xs uppercase tracking-widest font-semibold text-slate-200">La Isla</a>
+                            <a href="#ficha" onclick="irAFichaRapida(event, 'navbar_desktop')" class="hover:text-white transition-colors text-xs uppercase tracking-widest font-bold text-tropical-cyan">Bitácora</a>
+                            <a href="#decision" onclick="medir('decision', { origen: 'navbar_cta', accion: 'Reservar VIP Pass' })" class="bg-white text-tropical-dark px-6 py-2.5 rounded-full font-black uppercase tracking-wider hover:bg-slate-200 active:scale-95 transition-all text-xs shadow-[0_0_15px_rgba(255,255,255,0.6)]">
+                                Reservar VIP Pass
+                            </a>
+                        </div>
+                    </div>
+                    <div class="lg:hidden">
+                        <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-label="Abrir menú de navegación" aria-expanded="false" class="text-white hover:text-tropical-cyan p-3">
+                            <i class="fas fa-bars text-2xl" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Menú desplegable móvil -->
+                <div id="mobileMenu" class="lg:hidden hidden bg-tropical-dark/95 backdrop-blur-xl absolute w-full left-0 border-b border-white/10 shadow-2xl flex-col items-center py-6 space-y-5 top-20">
+                    <a href="#origen" onclick="toggleMobileMenu()" class="hover:text-tropical-cyan transition-colors text-sm uppercase tracking-widest font-bold text-white py-1">El Viaje</a>
+                    <a href="#anatomia" onclick="toggleMobileMenu()" class="hover:text-tropical-cyan transition-colors text-sm uppercase tracking-widest font-bold text-white py-1">Line Up</a>
+                    <a href="#uso" onclick="toggleMobileMenu()" class="hover:text-tropical-cyan transition-colors text-sm uppercase tracking-widest font-bold text-white py-1">Experiencia</a>
+                    <a href="#vida" onclick="toggleMobileMenu()" class="hover:text-tropical-cyan transition-colors text-sm uppercase tracking-widest font-bold text-white py-1">La Isla</a>
+                    <a href="#ficha" onclick="toggleMobileMenu(); irAFichaRapida(event, 'navbar_mobile')" class="hover:text-white transition-colors text-sm uppercase tracking-widest font-bold text-tropical-cyan py-1">Bitácora del Portal</a>
+                    <a href="#decision" onclick="toggleMobileMenu(); medir('decision', { origen: 'mobile_nav_cta', accion: 'Reservar VIP Pass' })" class="bg-white text-tropical-dark px-8 py-3 rounded-full font-black uppercase tracking-wider hover:bg-slate-200 transition-colors shadow-[0_0_15px_rgba(255,255,255,0.6)] text-sm">
+                        Reservar VIP Pass
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="contenido-principal">
+
+        <!-- =========================================================
+             ACTO I: GANCHO (¿Qué es, para quién, por qué nosotros y qué hago?)
+             ========================================================= -->
+        <section id="gancho" data-acto="I" class="relative min-h-screen flex items-center justify-center bg-hero-pattern bg-cover bg-center bg-no-repeat md:bg-fixed py-28">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-tropical-dark/65 to-tropical-dark z-0"></div>
+            <div class="relative z-10 text-center px-4 max-w-5xl mx-auto mt-10">
+                <div class="inline-block px-4 py-1.5 rounded-full border border-white/50 bg-white/10 backdrop-blur-md text-white font-bold tracking-[0.25em] uppercase mb-6 text-xs sm:text-sm shadow-[0_0_10px_rgba(255,255,255,0.25)]">
+                    Isla de Providencia, Colombia • 15–17 Oct 2027 • Cupo: 2,500 personas
+                </div>
+                <h1 class="font-display font-black text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tighter leading-none mb-6 text-white drop-shadow-2xl">
+                    MAR DE<br><span class="text-white text-glow-white">PERREO</span>
+                </h1>
+                <p class="text-lg md:text-2xl text-slate-100 font-medium mb-10 max-w-2xl mx-auto drop-shadow-md">
+                    <span class="font-bold text-tropical-cyan uppercase tracking-widest text-sm md:text-base block mb-2">The Caribbean Urban Experience • San Andrés y Providencia</span>
+                    Cuentan que hay un punto en el Caribe donde el mar de los siete colores respira al ritmo del bajo. Tres noches de club privado flotando bajo las estrellas para solo 2,500 elegidos, sin plásticos de un solo uso. Esta es la leyenda.
+                </p>
+                
+                <!-- Cuenta regresiva en tiempo real -->
+                <div class="flex flex-wrap justify-center gap-3 md:gap-6 mb-10" aria-label="Cuenta regresiva hasta el inicio del festival">
+                    <div class="flex flex-col items-center glass-panel-white p-4 rounded-xl min-w-[78px] md:min-w-[96px]">
+                        <span class="text-3xl md:text-5xl font-display font-bold text-white text-glow-white" id="days">--</span>
+                        <span class="text-xs uppercase tracking-widest text-slate-300 mt-1">Días</span>
+                    </div>
+                    <div class="flex flex-col items-center glass-panel-white p-4 rounded-xl min-w-[78px] md:min-w-[96px]">
+                        <span class="text-3xl md:text-5xl font-display font-bold text-white text-glow-white" id="hours">--</span>
+                        <span class="text-xs uppercase tracking-widest text-slate-300 mt-1">Horas</span>
+                    </div>
+                    <div class="flex flex-col items-center glass-panel-white p-4 rounded-xl min-w-[78px] md:min-w-[96px]">
+                        <span class="text-3xl md:text-5xl font-display font-bold text-tropical-cyan text-glow-cyan" id="minutes">--</span>
+                        <span class="text-xs uppercase tracking-widest text-slate-300 mt-1">Min</span>
+                    </div>
+                    <div class="flex flex-col items-center glass-panel-white p-4 rounded-xl min-w-[78px] md:min-w-[96px]">
+                        <span class="text-3xl md:text-5xl font-display font-bold text-tropical-cyan text-glow-cyan" id="seconds">--</span>
+                        <span class="text-xs uppercase tracking-widest text-slate-300 mt-1">Seg</span>
+                    </div>
+                </div>
+
+                <!-- CTA Principal Unificada -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#decision" onclick="medir('decision', { origen: 'hero_cta', accion: 'Reservar VIP Pass' })" class="px-9 py-4 bg-white text-tropical-dark uppercase font-black tracking-widest rounded-full hover:bg-slate-200 active:scale-95 transition-all shadow-[0_0_25px_rgba(255,255,255,0.65)] text-sm">
+                        Reservar VIP Pass
+                    </a>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 animate-bounce">
+                <a href="#origen" aria-label="Descubrir el viaje de 3 días" class="text-slate-300 hover:text-white transition-colors p-2">
+                    <i class="fas fa-chevron-down text-2xl" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ACTO II: ORIGEN (¿De dónde sale y por qué 3 días en Providencia?)
+             ========================================================= -->
+        <section id="origen" data-acto="II" class="py-24 relative overflow-hidden bg-tropical-dark border-t border-white/10">
+            <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-tropical-teal/30 via-tropical-dark to-tropical-dark -z-10"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="font-display font-black text-4xl md:text-5xl mb-4 text-white">EL VIAJE: LA LEYENDA DE <span class="text-tropical-cyan font-black">3 DÍAS</span></h2>
+                    <p class="text-slate-200 max-w-2xl mx-auto text-lg italic">
+                        «Todo peregrino del perreo debe vivir este ritual. Porque Providencia es una isla con aforo limitado, cerramos el portal al turismo masivo: solo 2,500 viajeros y tres capítulos desde el ocaso hasta la bioluminiscencia.»
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Día 1 -->
+                    <article class="glass-panel p-8 rounded-2xl box-glow transition-all duration-300 reveal border-t-4 border-t-white relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-5 text-9xl text-white" aria-hidden="true"><i class="fas fa-moon"></i></div>
+                        <div class="text-white text-glow-white text-4xl mb-4 relative z-10" aria-hidden="true"><i class="fas fa-moon"></i></div>
+                        <p class="text-xs uppercase tracking-widest text-tropical-cyan font-bold mb-1">Capítulo I • Viernes 15 de octubre</p>
+                        <h3 class="text-2xl font-bold font-display mb-2 text-white relative z-10">Día 1: Welcome to Providencia</h3>
+                        <p class="text-slate-200 text-sm leading-relaxed relative z-10">El despertar de la isla. Desembarco nocturno con DJs residentes, tributo al reguetón clásico y talentos locales raizales que abren el portal frente al mar.</p>
+                    </article>
+                    <!-- Día 2 -->
+                    <article class="glass-panel p-8 rounded-2xl box-glow transition-all duration-300 reveal delay-100 border-t-4 border-t-tropical-cyan relative overflow-hidden bg-tropical-teal/40">
+                        <div class="absolute -right-4 -top-4 opacity-10 text-9xl text-tropical-cyan" aria-hidden="true"><i class="fas fa-bolt"></i></div>
+                        <div class="text-tropical-cyan text-glow-cyan text-4xl mb-4 relative z-10" aria-hidden="true"><i class="fas fa-bolt"></i></div>
+                        <p class="text-xs uppercase tracking-widest text-tropical-cyan font-bold mb-1">Capítulo II • Sábado 16 de octubre</p>
+                        <h3 class="text-2xl font-bold font-display mb-2 text-white relative z-10">Día 2: The Urban Takeover</h3>
+                        <p class="text-slate-200 text-sm leading-relaxed relative z-10">La noche de mayor energía. Los headliners colombianos toman el mando con producción láser sincronizada sobre el arrecife y perreo extendido en la arena.</p>
+                    </article>
+                    <!-- Día 3 -->
+                    <article class="glass-panel-white p-8 rounded-2xl box-glow-white transition-all duration-300 reveal delay-200 border-t-4 border-t-white relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-10 text-9xl text-white" aria-hidden="true"><i class="fas fa-gem"></i></div>
+                        <div class="text-white text-glow-white text-4xl mb-4 relative z-10" aria-hidden="true"><i class="fas fa-gem"></i></div>
+                        <p class="text-xs uppercase tracking-widest text-tropical-cyan font-bold mb-1">Capítulo III • Domingo 17 de octubre</p>
+                        <h3 class="text-2xl font-bold font-display mb-2 text-white relative z-10">Día 3: One Last Paradise</h3>
+                        <p class="text-slate-200 text-sm leading-relaxed relative z-10">El cierre místico del culto. Invitados internacionales exclusivos, sesiones íntimas sobre aguas oscuras y despedida VIP hasta el primer rayo de luz.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ACTO III: ANATOMÍA (¿Cómo es? Line Up interactivo + Escenarios)
+             ========================================================= -->
+        <section id="anatomia" data-acto="III" class="py-24 bg-tropical-dark border-y border-white/10 relative">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-[120px] pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-96 h-96 bg-tropical-cyan/10 rounded-full blur-[120px] pointer-events-none"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-14 reveal">
+                    <h2 class="font-display font-black text-4xl md:text-6xl mb-4 tracking-tighter text-white">LOS <span class="text-white text-glow-white">ELEGIDOS</span> Y SUS SANTUARIOS</h2>
+                    <p class="text-slate-200 max-w-2xl mx-auto text-lg italic mb-3">
+                        «Los dioses del Olimpo urbano han escuchado el llamado de la isla. Ellos guiarán la ceremonia desde tres altares diseñados entre el neón y el arrecife.»
+                    </p>
+                    <p class="text-tropical-cyan font-bold tracking-[0.2em] uppercase text-xs sm:text-sm">Toca el nombre del artista para revelar su poder y escuchar un adelanto</p>
+                </div>
+
+                <!-- Headliners Colombianos (Botones reales accesibles con Tab) -->
+                <div class="mb-14 reveal text-center">
+                    <h3 class="text-slate-300 text-xs uppercase tracking-[0.3em] mb-6 font-bold">Headliners Colombia</h3>
+                    <div class="flex flex-wrap justify-center items-center gap-4 md:gap-8 font-display font-black text-3xl sm:text-5xl md:text-6xl text-slate-300">
+                        <button type="button" onclick="openArtistModal('feid')" class="hover:text-white transition-all duration-300 hover:scale-105 hover:text-glow-cyan px-2 py-1">FEID</button>
+                        <span class="text-tropical-teal" aria-hidden="true">•</span>
+                        <button type="button" onclick="openArtistModal('karolg')" class="hover:text-white transition-all duration-300 hover:scale-105 hover:text-glow-white px-2 py-1">KAROL G</button>
+                        <span class="text-tropical-teal" aria-hidden="true">•</span>
+                        <button type="button" onclick="openArtistModal('jbalvin')" class="hover:text-tropical-cyan transition-all duration-300 hover:scale-105 hover:text-glow-cyan px-2 py-1">J BALVIN</button>
+                        <span class="text-tropical-teal" aria-hidden="true">•</span>
+                        <button type="button" onclick="openArtistModal('maluma')" class="hover:text-white transition-all duration-300 hover:scale-105 hover:text-glow-white px-2 py-1">MALUMA</button>
+                    </div>
+                </div>
+
+                <!-- Invitados Internacionales -->
+                <div class="mb-14 reveal text-center bg-tropical-teal/25 backdrop-blur-sm py-10 px-4 rounded-3xl border border-white/15 relative overflow-hidden shadow-[0_0_30px_rgba(0,243,255,0.1)]">
+                    <h3 class="text-tropical-cyan text-xs uppercase tracking-[0.3em] mb-6 font-bold">5 Invitados Internacionales Exclusivos</h3>
+                    <div class="flex flex-wrap justify-center items-center gap-x-6 gap-y-4 font-display font-bold text-xl sm:text-3xl md:text-4xl text-slate-200">
+                        <button type="button" onclick="openArtistModal('badbunny')" class="hover:text-white hover:text-glow-white transition-all px-2 py-1">BAD BUNNY <sup class="text-xs text-tropical-cyan">PR</sup></button>
+                        <span class="text-tropical-teal hidden md:inline" aria-hidden="true">|</span>
+                        <button type="button" onclick="openArtistModal('rauw')" class="hover:text-white hover:text-glow-white transition-all px-2 py-1">RAUW ALEJANDRO <sup class="text-xs text-tropical-cyan">PR</sup></button>
+                        <span class="text-tropical-teal hidden md:inline" aria-hidden="true">|</span>
+                        <button type="button" onclick="openArtistModal('myke')" class="hover:text-white hover:text-glow-white transition-all px-2 py-1">MYKE TOWERS <sup class="text-xs text-tropical-cyan">PR</sup></button>
+                        <span class="text-tropical-teal hidden md:inline" aria-hidden="true">|</span>
+                        <button type="button" onclick="openArtistModal('eladio')" class="hover:text-white hover:text-glow-white transition-all px-2 py-1">ELADIO CARRIÓN <sup class="text-xs text-tropical-cyan">US/PR</sup></button>
+                        <span class="text-tropical-teal hidden lg:inline" aria-hidden="true">|</span>
+                        <button type="button" onclick="openArtistModal('mora')" class="hover:text-white hover:text-glow-white transition-all px-2 py-1">MORA <sup class="text-xs text-tropical-cyan">PR</sup></button>
+                    </div>
+                </div>
+
+                <!-- Nueva Ola y DJs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 reveal text-center md:text-left bg-tropical-teal/15 p-8 rounded-2xl border border-white/10 mb-16">
+                    <div>
+                        <h3 class="text-white text-xs uppercase tracking-[0.3em] mb-3 font-bold border-b border-white/20 pb-2 flex items-center justify-center md:justify-start gap-2">
+                            <i class="fas fa-star text-xs text-tropical-cyan" aria-hidden="true"></i> La Nueva Ola (Colombia)
+                        </h3>
+                        <p class="font-display font-bold text-lg leading-loose text-slate-200">
+                            BLESSD • RYAN CASTRO • MANUEL TURIZO • KAPO • PIRLO
+                        </p>
+                    </div>
+                    <div class="md:text-right">
+                        <h3 class="text-white text-xs uppercase tracking-[0.3em] mb-3 font-bold border-b border-white/20 pb-2 flex items-center justify-center md:justify-end gap-2">
+                            <i class="fas fa-headphones text-xs text-tropical-cyan" aria-hidden="true"></i> DJs Escena Urbana
+                        </h3>
+                        <p class="font-display font-bold text-lg leading-loose text-slate-200">
+                            RESIDENTES PERRO NEGRO • CLANDESTINO • COLECTIVO RAIZAL
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Los 3 Escenarios (Santuarios) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Stage 1 -->
+                    <article class="group relative rounded-2xl overflow-hidden h-96 reveal floating shadow-2xl border border-white/20" style="animation-delay: 0s;">
+                        <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=800&q=80" alt="Escenario principal iluminado de noche con luces blancas y azules frente al público" class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-110 transition-transform duration-700 mix-blend-overlay grayscale">
+                        <div class="absolute inset-0 bg-gradient-to-t from-tropical-dark via-tropical-dark/75 to-tropical-teal/30"></div>
+                        <div class="absolute bottom-0 p-7 w-full z-10">
+                            <div class="uppercase text-slate-300 text-xs font-bold tracking-[0.2em] mb-2">Santuario I • Escenario Principal</div>
+                            <h3 class="font-display font-bold text-2xl mb-2 text-white">MAIN STAGE — THE CARIBBEAN</h3>
+                            <p class="text-slate-200 text-sm">Altar mayor con horizonte abierto al mar nocturno. Acústica direccional de alta potencia y láseres que cortan la oscuridad para los headliners.</p>
+                        </div>
+                    </article>
+
+                    <!-- Stage 2 -->
+                    <article class="group relative rounded-2xl overflow-hidden h-96 reveal floating shadow-2xl border border-tropical-cyan/40" style="animation-delay: 1s;">
+                        <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80" alt="Escenario en la arena con iluminación bioluminiscente azul cian y público nocturno" class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-110 transition-transform duration-700 mix-blend-overlay grayscale">
+                        <div class="absolute inset-0 bg-gradient-to-t from-tropical-dark via-tropical-dark/75 to-tropical-cyan/20"></div>
+                        <div class="absolute bottom-0 p-7 w-full z-10">
+                            <div class="uppercase text-tropical-cyan text-xs font-bold tracking-[0.2em] mb-2">Santuario II • Escenario en Arena</div>
+                            <h3 class="font-display font-bold text-2xl mb-2 text-white">BEACH STAGE — NEON TIDE</h3>
+                            <p class="text-slate-200 text-sm">Ritual con los pies descalzos en la arena. Iluminación bioluminiscente de bajo impacto para DJs y actos de culto underground.</p>
+                        </div>
+                    </article>
+
+                    <!-- Stage 3 -->
+                    <article class="group relative rounded-2xl overflow-hidden h-96 reveal floating shadow-2xl border border-white/20" style="animation-delay: 2s;">
+                        <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80" alt="Cabina de DJ minimalista con luces frías sobre plataforma rodeada de agua oscura" class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-110 transition-transform duration-700 mix-blend-overlay grayscale">
+                        <div class="absolute inset-0 bg-gradient-to-t from-tropical-dark via-tropical-dark/75 to-white/10"></div>
+                        <div class="absolute bottom-0 p-7 w-full z-10">
+                            <div class="uppercase text-slate-300 text-xs font-bold tracking-[0.2em] mb-2">Santuario III • Aforo Limitado (350)</div>
+                            <h3 class="font-display font-bold text-2xl mb-2 text-white">OCEAN STAGE — DEEP WATER</h3>
+                            <p class="text-slate-200 text-sm">Club flotante de cristal y acero sobre plataforma con anclas en aguas oscuras para sesiones secretas de aforo limitado al caer el sol.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ACTO IV: USO (¿Cómo se vive dentro? Gastronomía y Cero Plásticos)
+             ========================================================= -->
+        <section id="uso" data-acto="IV" class="py-24 bg-tropical-dark relative border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="font-display font-black text-4xl md:text-5xl mb-4 text-white">EL RITMO DE LOS <span class="text-tropical-cyan font-black">SABORES</span></h2>
+                    <p class="text-slate-200 max-w-2xl mx-auto text-lg italic">
+                        «Para mantener el alma vibrando hasta el amanecer, el cuerpo exige ofrendas a la altura. Un festín de cocina local y mixología nocturna sin un solo plástico.»
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <!-- Gastronomía -->
+                    <div class="glass-panel p-8 rounded-3xl reveal border border-white/25 relative">
+                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-tropical-dark border border-white/50 text-white mb-4" aria-hidden="true">
+                            <i class="fas fa-utensils text-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold font-display text-white mb-6">El Mapa de Sabores (Zona Gastronómica)</h3>
+                        <ul class="space-y-6">
+                            <li class="flex items-start gap-4">
+                                <div class="bg-white/10 p-3 rounded-lg text-white border border-white/20 shrink-0" aria-hidden="true"><i class="fas fa-mountain"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-white text-lg">Alta Cocina Andina</h4>
+                                    <p class="text-slate-300 text-sm">Versiones de autor de clásicos colombianos: mini bowls, ajiaco deconstruido y empanadas gourmet.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4">
+                                <div class="bg-tropical-cyan/15 p-3 rounded-lg text-tropical-cyan border border-tropical-cyan/30 shrink-0" aria-hidden="true"><i class="fas fa-water"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-white text-lg">Costa Caribe y Cocina Raizal</h4>
+                                    <p class="text-slate-300 text-sm">Pesca responsable del día, rondón contemporáneo y ceviches servidos en vajilla 100% compostable.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Bebidas -->
+                    <div class="glass-panel-white p-8 rounded-3xl reveal delay-100 border border-tropical-cyan/35 relative">
+                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-tropical-dark border border-tropical-cyan text-tropical-cyan mb-4" aria-hidden="true">
+                            <i class="fas fa-cocktail text-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold font-display text-white mb-6">Portafolio de Bebidas 360°</h3>
+                        <ul class="space-y-6">
+                            <li class="flex items-start gap-4">
+                                <div class="bg-white/10 p-3 rounded-lg text-white border border-white/20 shrink-0" aria-hidden="true"><i class="fas fa-glass-martini-alt"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-white text-lg">Mixología de Autor</h4>
+                                    <p class="text-slate-300 text-sm">Barras de destilados curados y coctelería botánica del Caribe con pago sin efectivo mediante manilla NFC.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4">
+                                <div class="bg-tropical-cyan/15 p-3 rounded-lg text-tropical-cyan border border-tropical-cyan/30 shrink-0" aria-hidden="true"><i class="fas fa-tint"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-white text-lg">Hidratación Cero Plásticos</h4>
+                                    <p class="text-slate-300 text-sm">Puntos de hidratación gratuita ilimitada incluidos con tu termo oficial de acero inoxidable.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ACTO V: VIDA (¿Encaja en mi viaje? Coordenadas y Logística Real)
+             ========================================================= -->
+        <section id="vida" data-acto="V" class="py-24 bg-tropical-dark relative border-b border-white/10 overflow-hidden">
+            <div class="absolute inset-0 z-0 pointer-events-none">
+                <img src="https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?auto=format&fit=crop&w=2000&q=80" alt="Vista panorámica nocturna de la costa y aguas de la Isla de Providencia" class="w-full h-full object-cover opacity-50 grayscale mix-blend-overlay">
+                <div class="absolute inset-0 bg-gradient-to-b from-tropical-dark via-tropical-teal/35 to-tropical-dark"></div>
+                <div class="absolute inset-0 bg-tropical-dark/70"></div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-14 reveal">
+                    <h2 class="font-display font-black text-4xl md:text-5xl mb-4 text-white">LAS <span class="text-white text-glow-white">COORDENADAS</span></h2>
+                    <p class="text-slate-200 max-w-2xl mx-auto text-lg italic">
+                        «El portal se abre en mitad del Caribe. Sin cruceros masivos que hieran el arrecife: prepara tu desembarco en la sagrada Isla de Providencia.»
+                    </p>
+                </div>
+                
+                <div class="glass-panel p-8 md:p-12 rounded-3xl reveal border border-white/20 shadow-[0_0_30px_rgba(0,243,255,0.1)] max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="text-left space-y-4">
+                        <div class="inline-flex items-center gap-2 text-tropical-cyan text-xs font-bold uppercase tracking-widest">
+                            <i class="fas fa-leaf" aria-hidden="true"></i> Pacto San Andrés y Providencia
+                        </div>
+                        <h3 class="font-display font-bold text-3xl text-white">Isla de Providencia, Colombia</h3>
+                        <p class="text-slate-200 text-sm leading-relaxed">
+                            Llegar aquí es parte del ritual: cruzas desde San Andrés por aire o mar, te alojas en la red oficial de posadas nativas y villas boutique certificadas, y vives tres noches en armonía con la comunidad raizal.
+                        </p>
+                        <a href="https://www.google.com/maps/place/Providencia+Island,+San+Andr%C3%A9s+and+Providencia,+Colombia" target="_blank" rel="noopener noreferrer" onclick="medir('interaccion', { elemento: 'google_maps_providencia' })" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-white text-tropical-dark font-black uppercase tracking-widest text-xs hover:bg-slate-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.45)]">
+                            <i class="fas fa-external-link-alt" aria-hidden="true"></i> Explorar en Google Maps
+                        </a>
+                    </div>
+                    <!-- Datos logísticos sobrios en lista de definición (<dl>) -->
+                    <dl class="bg-black/45 rounded-2xl p-6 border border-white/15 space-y-4 text-sm">
+                        <div class="border-b border-white/10 pb-3">
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Acceso aéreo y marítimo</dt>
+                            <dd class="text-slate-100 mt-1">Vuelo comercial a San Andrés (ADZ) + enlace aéreo o catamarán oficial a Providencia (PVA).</dd>
+                        </div>
+                        <div class="border-b border-white/10 pb-3">
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Alojamiento oficial</dt>
+                            <dd class="text-slate-100 mt-1">Posadas nativas y villas boutique certificadas (impacto directo en la comunidad raizal).</dd>
+                        </div>
+                        <div>
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Política ambiental</dt>
+                            <dd class="text-slate-100 mt-1">Operación 100% libre de plásticos de un solo uso y termo metálico reutilizable incluido.</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             BITÁCORA DEL PORTAL (Datos literales en <dl>, accesible en 1 clic)
+             ========================================================= -->
+        <section id="ficha" tabindex="-1" aria-labelledby="titulo-ficha" class="py-20 bg-gradient-to-b from-tropical-dark via-black/70 to-tropical-dark border-b border-white/10 relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-tropical-cyan/10 via-transparent to-transparent pointer-events-none"></div>
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal relative z-10">
+                <div class="glass-panel rounded-3xl p-7 md:p-10 border border-tropical-cyan/35 shadow-[0_0_35px_rgba(0,243,255,0.12)] relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 border-b border-white/15 pb-6">
+                        <div>
+                            <p class="inline-flex items-center gap-2 text-tropical-cyan text-xs font-bold uppercase tracking-[0.25em] mb-2">
+                                <i class="fas fa-compass" aria-hidden="true"></i> Acceso directo • Datos esenciales
+                            </p>
+                            <h2 id="titulo-ficha" class="font-display font-black text-3xl md:text-4xl text-white">BITÁCORA DEL <span class="text-tropical-cyan text-glow-cyan">PORTAL</span></h2>
+                            <p class="text-slate-200 text-sm italic mt-2 max-w-xl">«Si llegaste con prisa antes de zarpar, aquí tienes las coordenadas exactas, precios y reglas del santuario en una sola vista.»</p>
+                        </div>
+                        <a href="#decision" onclick="medir('decision', { origen: 'ficha_rapida_cta', accion: 'Reservar VIP Pass' })" class="self-start sm:self-auto px-6 py-3 rounded-full bg-white text-tropical-dark font-black uppercase tracking-widest text-xs hover:bg-slate-200 active:scale-95 transition-all shadow-[0_0_15px_rgba(255,255,255,0.45)] shrink-0">
+                            Reservar VIP Pass
+                        </a>
+                    </div>
+
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5 text-sm">
+                        <div class="border-b border-white/10 pb-3">
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">El Ritual (Qué es)</dt>
+                            <dd class="text-slate-100 mt-1">Festival nocturno boutique de música urbana de 3 días en la Isla de Providencia, Colombia (aforo máximo: 2,500 personas).</dd>
+                        </div>
+                        <div class="border-b border-white/10 pb-3">
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Coordenadas y Fechas</dt>
+                            <dd class="text-slate-100 mt-1">15, 16 y 17 de octubre de 2027 — Isla de Providencia, Archipiélago de San Andrés y Providencia, Colombia.</dd>
+                        </div>
+                        <div class="border-b border-white/10 pb-3">
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Formato Nocturno</dt>
+                            <dd class="text-slate-100 mt-1">3 noches consecutivas (16:00 a 03:00), 3 escenarios, pago sin efectivo (manilla NFC) y operación Cero Plásticos.</dd>
+                        </div>
+                        <div class="border-b border-white/10 pb-3">
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Inversión (Precios)</dt>
+                            <dd class="text-slate-100 mt-1">Desde <strong>$145 USD</strong> (pase diario) hasta <strong>$480 USD</strong> (Full Pass VIP 3 días) y <strong>$1,450 USD</strong> (The Dark Portal Pass todo incluido).</dd>
+                        </div>
+                        <div class="border-b border-white/10 pb-3 md:col-span-2">
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Las Llaves del Santuario (Tipos de entrada)</dt>
+                            <dd class="text-slate-100 mt-1 leading-relaxed">
+                                <strong>Pase Día 1 — Welcome to Providencia</strong> ($145 USD) •
+                                <strong>Pase Día 2 — The Urban Takeover</strong> ($185 USD) •
+                                <strong>Pase Día 3 — One Last Paradise</strong> ($215 USD) •
+                                <strong>FULL PASS VIP</strong> — Abono 3 días con acceso rápido, terrazas elevadas y kit oficial ($480 USD) •
+                                <strong>THE DARK PORTAL PASS</strong> — Paquete todo incluido: abono 3 días VIP + 4 noches en Villa/Posada Boutique + alimentación y bebidas + Ocean Stage y lounge backstage ($1,450 USD).
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Desembarco y Credenciales</dt>
+                            <dd class="text-slate-100 mt-1">Manilla NFC y credenciales digitales enviadas 30 días antes del evento.</dd>
+                        </div>
+                        <div>
+                            <dt class="text-tropical-cyan font-bold uppercase text-xs tracking-wider">Reglas del Santuario</dt>
+                            <dd class="text-slate-100 mt-1">Evento exclusivo para mayores de 18 años. Entrada intransferible y sin reembolso.</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ACTO VI: DECISIÓN (Boletería + 3 FAQs con <details> + Formulario Demo)
+             ========================================================= -->
+        <section id="decision" data-acto="VI" class="py-24 bg-tropical-dark relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-14 reveal">
+                    <h2 class="font-display font-black text-4xl md:text-5xl mb-4 text-white">TU LLAVE AL <span class="text-white text-glow-white">SANTUARIO</span></h2>
+                    <p class="text-slate-200 max-w-2xl mx-auto text-lg italic">
+                        «Asegura tu lugar en la leyenda. Elige tu pase y prepárate para cruzar el umbral hacia la oscuridad iluminada antes de que se agoten los 2,500 cupos.»
+                    </p>
+                </div>
+
+                <!-- Pases Diarios -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Día 1 -->
+                    <div class="glass-panel p-6 rounded-2xl reveal flex flex-col hover:border-white/50 transition-all border border-white/20">
+                        <div class="text-slate-300 text-xs font-bold uppercase tracking-widest mb-2">Viernes, 15 Oct 2027</div>
+                        <h3 class="font-display font-bold text-2xl text-white mb-1">Pase Día 1</h3>
+                        <p class="text-slate-300 text-xs mb-4">Welcome to Providencia • Entrada general de 1 día</p>
+                        <div class="text-4xl font-black text-white mb-6">$145 <span class="text-sm font-normal text-slate-300">USD</span></div>
+                        <ul class="text-sm text-slate-200 space-y-2.5 mb-8 flex-grow">
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Acceso general Viernes (16:00–03:00)</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Termo oficial reutilizable incluido</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Traslado interno en ruta oficial</li>
+                        </ul>
+                        <button type="button" onclick="seleccionarPase('Pase Día 1 — Entrada General Viernes ($145 USD)')" class="w-full py-3 rounded-full border border-white text-white font-bold uppercase text-xs tracking-widest hover:bg-white hover:text-tropical-dark transition-colors">
+                            Seleccionar Día 1
+                        </button>
+                    </div>
+
+                    <!-- Día 2 -->
+                    <div class="glass-panel p-6 rounded-2xl reveal delay-100 flex flex-col hover:border-tropical-cyan transition-all border border-tropical-cyan/40 bg-tropical-teal/25">
+                        <div class="text-tropical-cyan text-xs font-bold uppercase tracking-widest mb-2">Sábado, 16 Oct 2027</div>
+                        <h3 class="font-display font-bold text-2xl text-white mb-1">Pase Día 2</h3>
+                        <p class="text-slate-300 text-xs mb-4">The Urban Takeover • Entrada general de 1 día</p>
+                        <div class="text-4xl font-black text-white mb-6">$185 <span class="text-sm font-normal text-slate-300">USD</span></div>
+                        <ul class="text-sm text-slate-200 space-y-2.5 mb-8 flex-grow">
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Acceso general Sábado (Headliners COL)</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Acceso a Beach Stage — Neon Tide</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Termo oficial reutilizable incluido</li>
+                        </ul>
+                        <button type="button" onclick="seleccionarPase('Pase Día 2 — Entrada General Sábado ($185 USD)')" class="w-full py-3 rounded-full border border-tropical-cyan text-tropical-cyan font-bold uppercase text-xs tracking-widest hover:bg-tropical-cyan hover:text-tropical-dark transition-colors">
+                            Seleccionar Día 2
+                        </button>
+                    </div>
+
+                    <!-- Día 3 -->
+                    <div class="glass-panel-white p-6 rounded-2xl reveal delay-200 flex flex-col hover:border-white transition-all">
+                        <div class="text-slate-300 text-xs font-bold uppercase tracking-widest mb-2">Domingo, 17 Oct 2027</div>
+                        <h3 class="font-display font-bold text-2xl text-white mb-1">Pase Día 3</h3>
+                        <p class="text-slate-300 text-xs mb-4">One Last Paradise • Entrada general de 1 día</p>
+                        <div class="text-4xl font-black text-white mb-6">$215 <span class="text-sm font-normal text-slate-300">USD</span></div>
+                        <ul class="text-sm text-slate-200 space-y-2.5 mb-8 flex-grow">
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Acceso general Domingo (Invitados Int.)</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Espectáculo láser de clausura</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-tropical-cyan" aria-hidden="true"></i> Termo oficial reutilizable incluido</li>
+                        </ul>
+                        <button type="button" onclick="seleccionarPase('Pase Día 3 — Entrada General Domingo ($215 USD)')" class="w-full py-3 rounded-full border border-white text-white font-bold uppercase text-xs tracking-widest hover:bg-white hover:text-tropical-dark transition-colors">
+                            Seleccionar Día 3
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pases de 3 Días (VIP & Todo Incluido) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+                    <!-- FULL PASS VIP (CTA Principal) -->
+                    <div class="bg-gradient-to-b from-white/10 to-tropical-dark p-7 rounded-2xl reveal flex flex-col border-2 border-white shadow-[0_0_30px_rgba(255,255,255,0.2)] relative">
+                        <div class="inline-block self-start bg-white text-tropical-dark px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-3">
+                            Más elegido
+                        </div>
+                        <h3 class="font-display font-black text-3xl text-white text-glow-white mb-1">FULL PASS VIP</h3>
+                        <p class="text-slate-300 text-xs mb-4">Abono 3 días con acceso prioritario y terrazas elevadas</p>
+                        <div class="text-5xl font-black text-white mb-6">$480 <span class="text-sm font-normal text-slate-300">USD</span></div>
+                        <ul class="text-sm text-slate-100 space-y-3 mb-8 flex-grow font-medium">
+                            <li class="flex items-center gap-2"><i class="fas fa-star text-tropical-cyan" aria-hidden="true"></i> Acceso total los 3 días (15–17 Oct)</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-bolt text-tropical-cyan" aria-hidden="true"></i> Fast Pass en ingresos y barras</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-eye text-tropical-cyan" aria-hidden="true"></i> Plataformas elevadas con vista frontal</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-tshirt text-tropical-cyan" aria-hidden="true"></i> Kit oficial Cyber-Caribe + termo metálico</li>
+                        </ul>
+                        <button type="button" onclick="seleccionarPase('FULL PASS VIP — Abono 3 Días ($480 USD)')" class="w-full py-4 rounded-full bg-white text-tropical-dark font-black uppercase tracking-widest text-sm shadow-[0_0_20px_rgba(255,255,255,0.5)] hover:bg-slate-200 active:scale-95 transition-all">
+                            Reservar VIP Pass
+                        </button>
+                    </div>
+
+                    <!-- THE DARK PORTAL PASS (Todo Incluido en Isla) -->
+                    <div class="bg-gradient-to-b from-tropical-teal/40 to-black p-7 rounded-2xl reveal delay-100 flex flex-col border border-tropical-cyan/50 shadow-lg relative">
+                        <div class="inline-block self-start bg-tropical-cyan/20 text-tropical-cyan border border-tropical-cyan/50 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3">
+                            Paquete Todo Incluido
+                        </div>
+                        <h3 class="font-display font-black text-3xl text-white mb-1">THE DARK PORTAL PASS</h3>
+                        <p class="text-slate-300 text-xs mb-4">Abono 3 días VIP + 4 Noches en Villa/Posada Boutique + Alimentación y Bebidas</p>
+                        <div class="text-5xl font-black text-white mb-6">$1,450 <span class="text-sm font-normal text-slate-300">USD</span></div>
+                        <ul class="text-sm text-slate-100 space-y-3 mb-8 flex-grow font-medium">
+                            <li class="flex items-center gap-2"><i class="fas fa-bed text-tropical-cyan" aria-hidden="true"></i> 4 noches en Villa o Posada Boutique certificada</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-utensils text-tropical-cyan" aria-hidden="true"></i> Alimentación y bebidas incluidas durante tu estadía</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-ship text-tropical-cyan" aria-hidden="true"></i> Acceso garantizado a Ocean Stage — Deep Water</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-crown text-tropical-cyan" aria-hidden="true"></i> Todos los beneficios VIP + zona lounge backstage</li>
+                        </ul>
+                        <button type="button" onclick="seleccionarPase('THE DARK PORTAL PASS — Todo Incluido ($1,450 USD)')" class="w-full py-4 rounded-full border-2 border-tropical-cyan text-tropical-cyan font-black uppercase tracking-widest text-sm hover:bg-tropical-cyan hover:text-tropical-dark transition-colors">
+                            Seleccionar Dark Portal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bloque inferior del Acto VI: 3 FAQs con <details> + Formulario de Pre-Reserva Demo -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+                    <!-- 3 Preguntas Frecuentes con <details> nativo -->
+                    <div class="space-y-4 reveal">
+                        <h3 class="font-display font-bold text-2xl text-white mb-4">Preguntas Frecuentes</h3>
+                        
+                        <details class="glass-panel rounded-2xl p-5 border border-white/15 group" ontoggle="if(this.open) medir('interaccion', { elemento: 'faq_1_como_llegar' })">
+                            <summary class="flex items-center justify-between cursor-pointer font-bold text-white list-none">
+                                <span>¿Cómo llego a la Isla de Providencia?</span>
+                                <i class="fas fa-chevron-down text-tropical-cyan faq-chevron transition-transform duration-200" aria-hidden="true"></i>
+                            </summary>
+                            <p class="text-slate-200 text-sm mt-3 leading-relaxed">
+                                Primero vuelas al aeropuerto de San Andrés (ADZ). Desde allí, nuestra logística coordina el enlace aéreo en avioneta o el trayecto en catamarán oficial hacia Providencia (PVA).
+                            </p>
+                        </details>
+
+                        <details class="glass-panel rounded-2xl p-5 border border-white/15 group" ontoggle="if(this.open) medir('interaccion', { elemento: 'faq_2_politica_eco' })">
+                            <summary class="flex items-center justify-between cursor-pointer font-bold text-white list-none">
+                                <span>¿Cómo protegen la Isla de Providencia y su ecosistema?</span>
+                                <i class="fas fa-chevron-down text-tropical-cyan faq-chevron transition-transform duration-200" aria-hidden="true"></i>
+                            </summary>
+                            <p class="text-slate-200 text-sm mt-3 leading-relaxed">
+                                Operamos con un aforo estricto de 2,500 personas, sin cruceros masivos, apoyando la red de posadas nativas y villas boutique, con sonido direccional, termo metálico reutilizable y prohibición total de plásticos de un solo uso.
+                            </p>
+                        </details>
+
+                        <details class="glass-panel rounded-2xl p-5 border border-white/15 group" ontoggle="if(this.open) medir('interaccion', { elemento: 'faq_3_cancelacion' })">
+                            <summary class="flex items-center justify-between cursor-pointer font-bold text-white list-none">
+                                <span>¿Cuáles son las condiciones de cancelación o cambio de titular?</span>
+                                <i class="fas fa-chevron-down text-tropical-cyan faq-chevron transition-transform duration-200" aria-hidden="true"></i>
+                            </summary>
+                            <p class="text-slate-200 text-sm mt-3 leading-relaxed">
+                                El evento es exclusivo para mayores de 18 años. Debido a la logística especial de aforo limitado en la isla, las entradas son <strong>intransferibles y sin reembolso</strong>. Tu manilla NFC y credenciales digitales se envían 30 días antes del festival.
+                            </p>
+                        </details>
+                    </div>
+
+                    <!-- Formulario de Pre-Reserva VIP -->
+                    <div id="formulario-reserva" class="glass-panel-white rounded-3xl p-7 md:p-8 border border-white/25 reveal">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-display font-black text-2xl text-white">Cruza el Umbral: Pre-Reserva VIP</h3>
+                            <span class="text-xs font-bold text-tropical-cyan bg-tropical-cyan/15 border border-tropical-cyan/40 px-2.5 py-1 rounded-full">CUPO LIMITADO</span>
+                        </div>
+                        <p class="text-slate-200 text-sm mb-6">
+                            Reclama tu lugar dentro del culto de los 2,500. Al tratarse de una edición boutique por invitación y pre-reserva, nuestro equipo de Concierge VIP validará tu solicitud y te enviará tu enlace privado de confirmación.
+                        </p>
+
+                        <form id="reservaForm" novalidate class="space-y-4">
+                            <div>
+                                <label for="resNombre" class="block text-xs font-bold text-slate-200 uppercase tracking-widest mb-1.5">Nombre completo</label>
+                                <input id="resNombre" name="nombre" type="text" required autocomplete="name" placeholder="Ej. Camila Herrera" class="w-full bg-black/55 border border-white/25 rounded-lg px-4 py-3 text-white placeholder-slate-400">
+                            </div>
+
+                            <div>
+                                <label for="resEmail" class="block text-xs font-bold text-slate-200 uppercase tracking-widest mb-1.5">Correo electrónico</label>
+                                <input id="resEmail" name="email" type="email" required autocomplete="email" placeholder="tu@correo.com" class="w-full bg-black/55 border border-white/25 rounded-lg px-4 py-3 text-white placeholder-slate-400">
+                            </div>
+
+                            <div>
+                                <label for="resTelefono" class="block text-xs font-bold text-slate-200 uppercase tracking-widest mb-1.5">Teléfono / WhatsApp</label>
+                                <input id="resTelefono" name="telefono" type="tel" required autocomplete="tel" placeholder="+57 300 000 0000" class="w-full bg-black/55 border border-white/25 rounded-lg px-4 py-3 text-white placeholder-slate-400">
+                            </div>
+
+                            <div>
+                                <label for="resPase" class="block text-xs font-bold text-slate-200 uppercase tracking-widest mb-1.5">Pase seleccionado</label>
+                                <select id="resPase" name="pase" class="w-full bg-tropical-dark border border-white/25 rounded-lg px-4 py-3 text-white">
+                                    <option value="FULL PASS VIP — Abono 3 Días ($480 USD)" selected>FULL PASS VIP — Abono 3 Días ($480 USD)</option>
+                                    <option value="THE DARK PORTAL PASS — Todo Incluido ($1,450 USD)">THE DARK PORTAL PASS — Todo Incluido ($1,450 USD)</option>
+                                    <option value="Pase Día 1 — Entrada General Viernes ($145 USD)">Pase Día 1 — Entrada General Viernes ($145 USD)</option>
+                                    <option value="Pase Día 2 — Entrada General Sábado ($185 USD)">Pase Día 2 — Entrada General Sábado ($185 USD)</option>
+                                    <option value="Pase Día 3 — Entrada General Domingo ($215 USD)">Pase Día 3 — Entrada General Domingo ($215 USD)</option>
+                                </select>
+                            </div>
+
+                            <!-- Mensaje de validación (Error o Confirmación de Pre-Reserva) -->
+                            <div id="formFeedback" role="status" aria-live="polite" class="hidden rounded-xl p-4 text-sm font-medium"></div>
+
+                            <button type="submit" class="w-full bg-white text-tropical-dark font-black py-4 rounded-full uppercase tracking-widest hover:bg-slate-200 active:scale-95 transition-all shadow-[0_0_20px_rgba(255,255,255,0.5)] text-sm">
+                                Reservar VIP Pass
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (sin <h2> para mantener un único h2 por acto) -->
+    <footer class="bg-black py-12 border-t border-white/10 text-center text-slate-300 text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-display font-black text-2xl tracking-widest text-white mb-6">MAR DE <span class="text-white text-glow-white">PERREO</span></p>
+            <div class="flex justify-center gap-6 mb-8 text-xl">
+                <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram oficial" class="text-slate-300 hover:text-white transition-colors p-2"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok oficial" class="text-slate-300 hover:text-tropical-cyan transition-colors p-2"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+                <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" aria-label="Spotify oficial" class="text-slate-300 hover:text-white transition-colors p-2"><i class="fab fa-spotify" aria-hidden="true"></i></a>
+            </div>
+            <p>© 2027 Mar de Perreo — Isla de Providencia, Colombia. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Radio Flotante del Festival -->
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+        <div id="radioPlayer" class="hidden mb-3 w-[320px] sm:w-[350px] max-w-[calc(100vw-2.5rem)] bg-black/95 backdrop-blur-md p-2.5 rounded-2xl border border-white/30 shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all duration-300 transform scale-95 origin-bottom-right overflow-hidden">
+            <div class="flex justify-between items-center px-1.5 pb-2">
+                <span class="text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2"><i class="fas fa-broadcast-tower text-tropical-cyan" aria-hidden="true"></i> Radio Festival</span>
+                <button type="button" onclick="toggleRadio()" aria-label="Cerrar reproductor de radio" class="text-slate-300 hover:text-white transition-colors p-1 leading-none"><i class="fas fa-times" aria-hidden="true"></i></button>
+            </div>
+            <iframe title="Playlist oficial de Spotify Mar de Perreo" class="w-full block rounded-xl" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWY7IeIP1cdjF?utm_source=generator&theme=0" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        </div>
+        <button id="radioToggle" type="button" onclick="toggleRadio()" aria-label="Abrir radio del festival" class="bg-white text-tropical-dark p-4 rounded-full shadow-[0_0_20px_rgba(255,255,255,0.7)] hover:scale-110 transition-all flex items-center justify-center relative border border-slate-300">
+            <i class="fas fa-music text-xl relative z-10" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- Modal de Perfil de Artista -->
+    <div id="artistModal" role="dialog" aria-modal="true" aria-labelledby="artistName" class="fixed inset-0 z-[110] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 overflow-y-auto p-4">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-xl min-h-screen" onclick="closeArtistModal()"></div>
+        <div class="bg-[#01161f] relative w-full max-w-lg p-0 rounded-3xl border border-white/25 transform scale-95 transition-transform duration-300 mx-auto my-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] z-10 max-h-[90vh] flex flex-col" id="artistModalContent">
+            
+            <div class="absolute top-0 left-0 w-full h-40 opacity-30 shrink-0 rounded-t-3xl" id="artistModalHeaderBg"></div>
+            
+            <button type="button" onclick="closeArtistModal()" aria-label="Cerrar perfil de artista" class="absolute top-4 right-4 text-white hover:text-tropical-cyan z-20 bg-black/70 rounded-full w-10 h-10 flex items-center justify-center border border-white/25 transition-colors">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+            
+            <div class="p-6 md:p-8 relative z-10 text-center mt-6 overflow-y-auto flex-grow custom-scrollbar">
+                <div class="flex justify-center mb-6 relative">
+                    <div class="absolute inset-0 blur-xl opacity-50 rounded-full scale-110" id="artistModalGlow"></div>
+                    <img id="artistModalImage" src="" alt="Retrato del artista" class="w-32 h-32 rounded-full object-cover object-top border-2 border-white/40 relative z-10 shadow-[0_0_20px_rgba(255,255,255,0.4)]" onerror="this.src='https://placehold.co/300x300/024254/ffffff?text=Artista'">
+                </div>
+                
+                <h3 class="font-display font-black text-4xl text-white mb-1" id="artistName">Nombre del Artista</h3>
+                <p class="text-tropical-cyan font-bold tracking-widest uppercase text-xs mb-6" id="artistTag">Headliner</p>
+                
+                <div class="bg-black/45 rounded-2xl p-5 border border-white/10 text-left mb-4">
+                    <h4 class="text-white font-bold mb-2 flex items-center gap-2"><i class="fas fa-book-open text-tropical-cyan text-sm" aria-hidden="true"></i> Perfil Artístico</h4>
+                    <p class="text-slate-200 text-sm leading-relaxed" id="artistBio"></p>
+                </div>
+
+                <div class="bg-white/5 rounded-2xl p-5 border border-white/20 text-left mb-6 relative overflow-hidden">
+                    <div class="absolute left-0 top-0 h-full w-1 bg-tropical-cyan"></div>
+                    <h4 class="text-white font-bold mb-2 flex items-center gap-2"><i class="fas fa-bolt text-tropical-cyan text-sm" aria-hidden="true"></i> Rol en el Cartel</h4>
+                    <p class="text-slate-200 text-sm leading-relaxed" id="artistImpact"></p>
+                </div>
+
+                <div class="rounded-xl overflow-hidden shadow-2xl border border-white/15">
+                    <iframe id="spotifyIframe" title="Reproductor de Spotify del artista" style="border-radius:12px" src="" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         LÓGICA DE INTERACCIÓN Y MEDICIÓN (window.dataLayer)
+         ========================================================= -->
+    <script>
+        // 1. Medición de eventos en window.dataLayer y consola
+        window.dataLayer = window.dataLayer || [];
+        function medir(evento, datos = {}) {
+            const payload = {
+                event: evento,
+                timestamp: new Date().toISOString(),
+                ...datos
+            };
+            window.dataLayer.push(payload);
+            console.log(`[MarDePerreo • Medición] ${evento}`, payload);
+        }
+
+        // 2. Cuenta regresiva en tiempo real hasta el 15 de octubre de 2027
+        (function initCountdown() {
+            const targetDate = new Date("2027-10-15T16:00:00-05:00").getTime();
+            const daysEl = document.getElementById("days");
+            const hoursEl = document.getElementById("hours");
+            const minutesEl = document.getElementById("minutes");
+            const secondsEl = document.getElementById("seconds");
+
+            if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
+
+            function updateTimer() {
+                const distance = targetDate - Date.now();
+                if (distance <= 0) {
+                    daysEl.textContent = "00";
+                    hoursEl.textContent = "00";
+                    minutesEl.textContent = "00";
+                    secondsEl.textContent = "00";
+                    return false;
+                }
+                daysEl.textContent = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                hoursEl.textContent = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                minutesEl.textContent = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                secondsEl.textContent = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
+                return true;
+            }
+
+            updateTimer();
+            const interval = setInterval(() => { if (!updateTimer()) clearInterval(interval); }, 1000);
+        })();
+
+        // 3. Animación de entrada y medición automática de "acto_entrada"
+        (function initObservers() {
+            // Reveal visual
+            const reveals = document.querySelectorAll(".reveal");
+            if ("IntersectionObserver" in window) {
+                const revealObs = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("active");
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                reveals.forEach(el => revealObs.observe(el));
+
+                // Medición cuando cada acto llega a la mitad de la pantalla
+                const actosVistos = new Set();
+                const actoObs = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.id;
+                            const acto = entry.target.getAttribute("data-acto");
+                            if (!actosVistos.has(id)) {
+                                actosVistos.add(id);
+                                medir("acto_entrada", { acto: acto, seccion: id });
+                            }
+                        }
+                    });
+                }, { threshold: 0.45 });
+
+                document.querySelectorAll("section[data-acto]").forEach(sec => actoObs.observe(sec));
+            } else {
+                reveals.forEach(el => el.classList.add("active"));
+            }
+        })();
+
+        // 4. Efecto visual de la barra de navegación al hacer scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (!navbar) return;
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg', 'border-b', 'border-white/10');
+                navbar.style.background = 'rgba(1, 28, 39, 0.96)';
+            } else {
+                navbar.classList.remove('shadow-lg', 'border-b', 'border-white/10');
+                navbar.style.background = 'rgba(2, 66, 84, 0.45)';
+            }
+        });
+
+        // 5. Bitácora del Portal (Ficha rápida): navegar, dar foco accesible y medir evento
+        function irAFichaRapida(e, origen) {
+            if (e) e.preventDefault();
+            const ficha = document.getElementById('ficha');
+            if (!ficha) return;
+            medir('ficha_rapida', { origen: origen });
+            ficha.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => ficha.focus({ preventScroll: true }), 450);
+        }
+
+        // 6. Selección de pase desde las tarjetas hacia el formulario de reserva
+        function seleccionarPase(nombrePase) {
+            const select = document.getElementById('resPase');
+            const formContainer = document.getElementById('formulario-reserva');
+            if (select) {
+                select.value = nombrePase;
+            }
+            medir('decision', { origen: 'tarjeta_boleteria', pase: nombrePase });
+            if (formContainer) {
+                formContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => document.getElementById('resNombre')?.focus({ preventScroll: true }), 450);
+            }
+        }
+
+        // 7. Validación del formulario de Pre-Reserva Demo (colores de estado)
+        const reservaForm = document.getElementById('reservaForm');
+        const formFeedback = document.getElementById('formFeedback');
+
+        if (reservaForm) {
+            reservaForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const nombre = document.getElementById('resNombre');
+                const email = document.getElementById('resEmail');
+                const telefono = document.getElementById('resTelefono');
+                const pase = document.getElementById('resPase').value;
+
+                const errores = [];
+                if (!nombre.value.trim() || nombre.value.trim().length < 2) {
+                    errores.push('El campo "Nombre completo" es obligatorio (mínimo 2 caracteres).');
+                }
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email.value.trim())) {
+                    errores.push('El campo "Correo electrónico" debe tener un formato válido (ej. nombre@correo.com).');
+                }
+                const telLimpio = telefono.value.replace(/\D/g, '');
+                if (telLimpio.length < 7) {
+                    errores.push('El campo "Teléfono / WhatsApp" debe incluir al menos 7 dígitos.');
+                }
+
+                formFeedback.classList.remove('hidden');
+
+                if (errores.length > 0) {
+                    // Estado de ERROR con contraste alto
+                    formFeedback.className = 'rounded-xl p-4 text-sm font-medium bg-rose-950/80 border border-rose-400 text-rose-100';
+                    const listaErrores = errores.map(err => '<li>' + err + '</li>').join('');
+                    formFeedback.innerHTML = '<p class="font-bold mb-1"><i class="fas fa-exclamation-triangle mr-1"></i> Revisa estos campos:</p><ul class="list-disc pl-5 space-y-1">' + listaErrores + '</ul>';
+                    medir('interaccion', { elemento: 'formulario_error', cantidad_errores: errores.length });
+                    return;
+                }
+
+                // Estado de ÉXITO (Confirmación de Pre-Reserva VIP)
+                formFeedback.className = 'rounded-xl p-4 text-sm font-medium bg-emerald-950/80 border border-emerald-400 text-emerald-100';
+                formFeedback.innerHTML = `
+                    <p class="font-bold text-base mb-1"><i class="fas fa-check-circle mr-1"></i> Pre-reserva VIP recibida</p>
+                    <p>Gracias, <strong>${nombre.value.trim()}</strong>. Hemos registrado tu solicitud para <strong>${pase}</strong>. Nuestro equipo de Concierge VIP te contactará por correo y WhatsApp con tu código privado para completar el acceso.</p>
+                `;
+                medir('decision', { origen: 'formulario_enviado', pase: pase });
+                reservaForm.reset();
+            });
+        }
+
+        // 8. Datos y Modal Interactivo del Line Up (con fotos oficiales y Spotify verificado)
+        const artistsData = {
+            'feid': {
+                name: 'FEID',
+                tag: 'Headliner Colombia',
+                headerClass: 'from-white to-tropical-dark', 
+                bio: 'Líder absoluto de la nueva ola del sonido de Medellín. Ha construido un universo visual y sonoro que resuena profundamente con la generación urbana global.',
+                impact: 'Aporta una producción láser de alto calibre diseñada para el Main Stage — The Caribbean.',
+                spotifyEmbed: 'track/7iQXYTyuG13aoeHxGG28Nh', // Perro Negro (Bad Bunny, Feid)
+                imgUrl: 'https://i0.wp.com/plus.cusica.com/wp-content/uploads/2025/02/Feid.jpg?w=1290&ssl=1'
+            },
+            'karolg': {
+                name: 'KAROL G',
+                tag: 'Headliner Colombia',
+                headerClass: 'from-white to-slate-500', 
+                bio: 'Máxima exponente femenina del género urbano a nivel mundial y primera latina en agotar giras de estadios globales.',
+                impact: 'Conecta el talento colombiano con el público internacional que viaja específicamente a Providencia.',
+                spotifyEmbed: 'track/21N3WwW7vPGU8fjhX4hPLB', // PROVENZA (KAROL G)
+                imgUrl: 'https://estaticos.elcolombiano.com/binrepository/848x565/34c0/780d565/none/11101/SROU/whatsapp-image-2026-12-03-at-16-29_52299735_20261203163023.jpg'
+            },
+            'jbalvin': {
+                name: 'J BALVIN',
+                tag: 'Headliner Colombia',
+                headerClass: 'from-tropical-cyan to-tropical-dark', 
+                bio: 'Pionero de la globalización del reguetón y referente visual en la intersección entre música urbana y moda contemporánea.',
+                impact: 'Trae los himnos clásicos del género en una puesta en escena adaptada al entorno nocturno del Caribe.',
+                spotifyEmbed: 'track/58N7hBz8VkrUZXHqs9mAEW', // Mi Gente (J Balvin, Willy William)
+                imgUrl: 'https://www.billboard.com/wp-content/uploads/2026/01/j-balvin-2026-press-cr-ricardo-beas-billboard-espanol-1800.jpg?w=942&h=628&crop=1'
+            },
+            'maluma': {
+                name: 'MALUMA',
+                tag: 'Headliner Colombia',
+                headerClass: 'from-white to-slate-600',
+                bio: 'Ícono del pop urbano y la alta costura. Su evolución escénica combina reguetón clásico con arreglos contemporáneos.',
+                impact: 'Refuerza la estética nocturna de lujo del festival con un show diseñado para formato boutique.',
+                spotifyEmbed: 'track/1yoMvmasuxZfqHEipJhRbp',
+                imgUrl: 'https://media.gq.com.mx/photos/69178173e1ea5111fde83c54/16:10/w_1920,c_limit/Maluma-para-GQ-MOTY-2025_01.jpg'
+            },
+            'badbunny': {
+                name: 'BAD BUNNY',
+                tag: 'Invitado Internacional • PR',
+                headerClass: 'from-tropical-cyan to-blue-800',
+                bio: 'Referente global que ha redefinido la música latina fusionando reguetón, trap, mambo y electrónica.',
+                impact: 'Encabeza la noche de clausura del domingo 17 de octubre en el Main Stage.',
+                spotifyEmbed: 'track/6Sq7ltF9Qa7SNFBsV5Cogx',
+                imgUrl: 'https://imagenes.elpais.com/resizer/v2/U52QPYUXUZGKDKTFPGSJ7YB5RQ.jpg?auth=1b8b45bd464d922b4b1b9a0881142fd1e9dc605a693f440689f95e2cfa314d95&width=1200'
+            },
+            'rauw': {
+                name: 'RAUW ALEJANDRO',
+                tag: 'Invitado Internacional • PR',
+                headerClass: 'from-white to-slate-500',
+                bio: 'Destaca por su precisión coreográfica y sus fusiones entre perreo y synth-wave futurista.',
+                impact: 'Puente perfecto entre la estética Cyber-Caribe del festival y la pista de baile nocturna.',
+                spotifyEmbed: 'track/4fSIb4hdOQ151TILNsSEaF',
+                imgUrl: 'https://imagenes.elpais.com/resizer/v2/V7PFUZ4BLNGV7NSEOM4GSW3RTI.jpg?auth=7ee3869d0560aece5f528758a8e01255e2ff9424a86a35aa05c781f2f13782dc&width=1200'
+            },
+            'myke': {
+                name: 'MYKE TOWERS',
+                tag: 'Invitado Internacional • PR',
+                headerClass: 'from-white to-slate-800',
+                bio: 'Uno de los letristas más consistentes de la escena urbana puertorriqueña.',
+                impact: 'Lidera la energía nocturna del escenario Beach Stage — Neon Tide.',
+                spotifyEmbed: 'track/757A4HlsmA1wGVsgpwte27', // Pareja Del Año (Sebastian Yatra, Myke Towers)
+                imgUrl: 'https://www.primerahora.com/resizer/v2/5FRE2KWK3BGAZBZK5CVA67TSXI.png?auth=c44adf408a5b978550a8382a53385d7656c11687fe64f0d973fcdb27741a70cc&quality=75&width=3600&focal=669%2C126'
+            },
+            'eladio': {
+                name: 'ELADIO CARRIÓN',
+                tag: 'Invitado Internacional • US/PR',
+                headerClass: 'from-tropical-cyan to-tropical-dark',
+                bio: 'Principal exponente del trap latino contemporáneo con beats graves y producción minimalista.',
+                impact: 'Domina la franja de medianoche con una propuesta sonora sobria y contundente.',
+                spotifyEmbed: 'track/6aiJlaSxhlH5Z9bxwi39Ab', // GUCCI FENDI (Eladio Carrión, Justin Quiles)
+                imgUrl: 'https://www.billboard.com/wp-content/uploads/2023/04/Eladio-Carrion-cr-Gabriel-Perez-Silva-billboard-1548.jpg?w=942&h=628&crop=1'
+            },
+            'mora': {
+                name: 'MORA',
+                tag: 'Invitado Internacional • PR',
+                headerClass: 'from-white to-slate-600',
+                bio: 'Productor y cantante clave en la fusión de electrónica atmosférica y género urbano.',
+                impact: 'Ideal para el set especial de atardecer en la plataforma Ocean Stage — Deep Water.',
+                spotifyEmbed: 'track/0G2zPzWqVjR68iNPmx2TBe', // Volando - Remix (Mora, Bad Bunny, Sech)
+                imgUrl: 'https://media.revistagq.com/photos/63ac7ec2cf946a6d514db932/master/w_1600,c_limit/GQ-HYPE-MORA7.jpg' 
+            }
+        };
+
+        const artistModal = document.getElementById('artistModal');
+        const artistModalContent = document.getElementById('artistModalContent');
+
+        function openArtistModal(artistId) {
+            const data = artistsData[artistId];
+            if (!data) return;
+
+            document.getElementById('artistName').textContent = data.name;
+            document.getElementById('artistTag').textContent = data.tag;
+            document.getElementById('artistBio').textContent = data.bio;
+            document.getElementById('artistImpact').textContent = data.impact;
+            
+            const img = document.getElementById('artistModalImage');
+            img.src = data.imgUrl;
+            img.alt = `Retrato de ${data.name}`;
+            
+            document.getElementById('spotifyIframe').src = `https://open.spotify.com/embed/${data.spotifyEmbed}?utm_source=generator&theme=0`;
+            document.getElementById('artistModalGlow').className = `absolute inset-0 blur-xl opacity-60 rounded-full scale-110 bg-gradient-to-r ${data.headerClass}`;
+            document.getElementById('artistModalHeaderBg').className = `absolute top-0 left-0 w-full h-40 bg-gradient-to-br ${data.headerClass} opacity-20`;
+
+            document.body.style.overflow = 'hidden';
+            artistModal.classList.remove('hidden');
+            setTimeout(() => {
+                artistModal.classList.remove('opacity-0');
+                artistModalContent.classList.remove('scale-95');
+                artistModalContent.classList.add('scale-100');
+            }, 10);
+
+            medir('interaccion', { elemento: 'modal_artista', artista: data.name });
+        }
+
+        function closeArtistModal() {
+            if (artistModal.classList.contains('hidden')) return;
+            artistModal.classList.add('opacity-0');
+            artistModalContent.classList.remove('scale-100');
+            artistModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                document.getElementById('spotifyIframe').src = "";
+                artistModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        // 9. Menú móvil y Radio flotante
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const btn = document.getElementById('mobileMenuBtn');
+            const icon = btn.querySelector('i');
+            const isHidden = menu.classList.contains('hidden');
+            
+            menu.classList.toggle('hidden', !isHidden);
+            menu.classList.toggle('flex', isHidden);
+            icon.classList.toggle('fa-bars', !isHidden);
+            icon.classList.toggle('fa-times', isHidden);
+            btn.setAttribute('aria-expanded', String(isHidden));
+        }
+
+        function toggleRadio() {
+            const player = document.getElementById('radioPlayer');
+            const isHidden = player.classList.contains('hidden');
+            if (isHidden) {
+                player.classList.remove('hidden');
+                setTimeout(() => player.classList.remove('scale-95'), 10);
+                medir('interaccion', { elemento: 'radio_festival_abrir' });
+            } else {
+                player.classList.add('scale-95');
+                setTimeout(() => player.classList.add('hidden'), 300);
+            }
+        }
+
+        // 10. Cierre accesible con tecla Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeArtistModal();
+        });
+    </script>
+</body>
+</html>
